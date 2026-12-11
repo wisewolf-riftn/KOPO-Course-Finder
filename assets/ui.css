@@ -1,0 +1,936 @@
+/* KOPO Course Finder — Figma-style redesign v2 for team-lead code.
+   Custom HTML is used for results, SQL inspector and conversation history:
+   no dark Gradio Dataframe/Chatbot themes can leak into those panels. */
+:root { color-scheme: light; }
+html, body { background: #f2f6fa !important; margin: 0; }
+.gradio-container, .gradio-container * { box-sizing: border-box; }
+.gradio-container {
+  --body-background-fill: #f2f6fa; --body-background-fill-dark: #f2f6fa;
+  --body-text-color: #163450; --body-text-color-dark: #163450;
+  --block-background-fill: #ffffff; --block-background-fill-dark: #ffffff;
+  --block-border-color: #d8e5f0; --block-border-color-dark: #d8e5f0;
+  --block-label-background-fill: transparent; --block-label-background-fill-dark: transparent;
+  --block-label-text-color: #365e83; --block-label-text-color-dark: #365e83;
+  --input-background-fill: #ffffff; --input-background-fill-dark: #ffffff;
+  --input-text-color: #163450; --input-text-color-dark: #163450;
+  --input-border-color: #cfdeec; --input-border-color-dark: #cfdeec;
+  background: #f2f6fa !important; color: #163450 !important;
+  font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+  font-size: 15px !important; width: 100% !important; max-width: none !important;
+  margin: 0 !important; padding: 0 !important;
+}
+.gradio-container > main { padding: 0 !important; }
+.gradio-container footer:not(.site-footer) { display: none !important; }
+#brand-header, #hero, .section-heading, #page-footer, #course-table, #sql-inspector, #search-history {
+  border: 0 !important; background: transparent !important; padding: 0 !important;
+  box-shadow: none !important; min-width: 0 !important;
+}
+#brand-header .html-container, #hero .html-container,
+.section-heading .html-container, #page-footer .html-container,
+#course-table .html-container, #sql-inspector .html-container,
+#search-history .html-container { padding: 0 !important; margin: 0 !important; }
+/* Branded header */
+.site-brand {
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: 94px; padding: 20px max(22px, calc((100vw - 1140px)/2));
+  background: white; border-top: 3px solid #0755a4; border-bottom: 1px solid #dce7f1;
+  gap: 16px;
+}
+.brand-lockup { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.brand-logo, .brand-logo svg { display:block; width: 44px !important; height: 44px !important; max-width: 44px !important; max-height: 44px !important; flex: 0 0 44px; }
+.brand-lockup strong { color: #0756a6; font-size: 16px; font-weight: 800; letter-spacing: .03em; display:block; }
+.brand-lockup small { display:block; margin-top: 5px; font-size: 12px; line-height:1.4; color: #58748f; }
+.brand-tag { color:#0756a6; border: 1px solid #d5e3ef; padding: 9px 13px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: .16em; white-space:nowrap; }
+/* Spacing and hero */
+#course-content { width: min(1140px, calc(100% - 48px)); margin: 27px auto 64px; min-width:0; gap: 20px !important; }
+.hero-banner { position:relative; min-height: 240px; overflow:hidden; display:flex; gap:30px; align-items:center; justify-content:space-between; background:#0756a6; padding: 34px 48px; border-radius: 5px; color: white; }
+.hero-banner::before { content:''; position:absolute; right: -23px; top:-95px; width:380px; height:380px; border-radius:50%; border: 39px solid #ffffff0c; }
+.hero-banner::after { content:''; position:absolute; top:0; right:44px; width:5px; height:65px; background:#f00043; }
+.hero-copy, .hero-scope { position:relative; z-index:1; }
+.hero-eyebrow { display:flex; align-items:center; gap:10px; color:#deedfc; font-size:11px; font-weight:800; letter-spacing:.17em; margin-bottom:15px; }
+.hero-eyebrow::before { content:''; width:23px; height:3px; background:#ff2158; }
+.hero-copy h1 { margin: 0 0 12px; color:white; font-size:clamp(34px, 4vw, 48px); line-height:1.2; font-weight:850; letter-spacing:-.055em; }
+.hero-copy p { margin:0; color:#e3f0fc; font-size:14px; line-height:1.75; }
+.hero-scope { min-width:205px; border-left:1px solid #ffffff66; padding-left:25px; }
+.hero-scope span { display:block; font-size:10px; color:#cde2f8; letter-spacing:.16em; }
+.hero-scope strong { display:block; font-size:30px; color:#fff; font-weight:800; margin:10px 0 5px; }
+.hero-scope small { color:#dceaf8; font-size:12px; }
+.hero-scope i { display:block; width:38px; height:3px; margin-top:16px; background:#ff285d; }
+/* White cards with identical number/title sizes */
+.course-card { background:#fff !important; border:1px solid #d9e5f0 !important; border-radius:5px !important; padding: 32px 34px !important; gap:18px !important; min-width:0 !important; box-shadow: 0 5px 22px #123c5b0a !important; }
+.section-head { display:flex; align-items:flex-start; gap:16px; margin:0 0 3px; }
+.section-head > span { display:block; min-width:26px; color:#e9003c; font-size:22px !important; font-weight:850; line-height:1.35 !important; letter-spacing:-.03em; }
+.section-head h2 { font-size:22px !important; line-height:1.35 !important; margin:0 !important; color:#152e46; font-weight:800; letter-spacing:-.04em; }
+.section-head p { font-size:14px; line-height:1.65; color:#70889e; margin:6px 0 0; }
+/* All conventional Gradio input widgets are kept light */
+.gradio-container .course-field { border:1px solid #d4e1ed !important; border-radius:5px !important; background:#fff !important; box-shadow:none !important; }
+.gradio-container .course-field label, .gradio-container .course-field span[data-testid='block-label'] { background:transparent !important; color:#456988 !important; font-size:14px !important; font-weight:650; }
+.gradio-container .course-field textarea, .gradio-container .course-field input,
+.gradio-container .course-field select { background:#fff !important; color:#173852 !important; font-size:15px !important; line-height:1.6 !important; }
+.gradio-container .course-field:focus-within { border-color:#a1c4e7 !important; box-shadow: 0 0 0 2px #a9caec33 !important; }
+#search-row { margin-top:4px; }
+#question-input { width:100%; }
+#question-input textarea { min-height:70px !important; padding:13px 15px !important; }
+#examples { border:0 !important; padding:0 !important; background:transparent !important; }
+#examples button { color:#0756a6 !important; background:#fff !important; border:1px solid #d5e3ef !important; border-radius:4px !important; padding:9px 14px !important; font-size:13px !important; font-weight:600 !important; white-space:normal !important; }
+#examples button:hover { background:#f0f7ff !important; }
+#query-actions { gap:12px !important; align-items:stretch; }
+#lookup-button { background:#e9003c !important; border:1px solid #e9003c !important; color:#fff !important; font-size:16px !important; font-weight:800 !important; min-height:52px !important; border-radius:4px !important; box-shadow:none !important; }
+#lookup-button:hover { background:#cc0036 !important; }
+#reset-button, .course-button:not(#lookup-button) { background:#fff !important; border:1px solid #d5e3ee !important; border-radius:4px !important; color:#0756a6 !important; min-height:46px !important; font-size:14px !important; font-weight:700 !important; box-shadow:none !important; }
+#new-query-line { width:100%; border:0 !important; box-shadow:none !important; background:transparent !important; margin-top:-5px; min-height:33px; }
+#new-query, #new-query > div, #new-query label { background:transparent !important; border:0 !important; box-shadow:none !important; color:#315b7e !important; font-weight:600 !important; font-size:14px !important; }
+#new-query { flex:0 1 auto !important; min-width:0 !important; padding:0 !important; }
+/* Make only the actual checkbox square visible; kill dark wrapper from Gradio theme. */
+#new-query input[type='checkbox'] { accent-color:#0756a6 !important; }
+#new-query label { padding:0 !important; }
+.course-accordion { border:1px solid #dbe6f0 !important; border-radius:4px !important; background:#fff !important; }
+.course-accordion > button, .course-accordion > .label-wrap { background:#fff !important; color:#235b86 !important; font-size:14px !important; font-weight:700 !important; padding:13px 16px !important; }
+.course-accordion .prose { font-size:14px !important; line-height:1.8 !important; color:#3f5e79 !important; }
+/* Status/summary banners */
+#runtime-status { background:#f4f8fd !important; border:1px solid #e1ebf4 !important; }
+#runtime-status textarea, #runtime-status input { background:transparent !important; color:#476d8a !important; font-size:13px !important; }
+#result-summary { background:#edf5fc !important; border:0 !important; border-left:3px solid #0756a6 !important; }
+#result-summary textarea { background:transparent !important; color:#164c7a !important; font-size:15px !important; font-weight:600; min-height:54px !important; }
+#question-details { gap:12px; }
+/* Excel-style result table: cells are not editors, no dark alternating rows. */
+.course-result-head { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; padding: 4px 0 12px; }
+.course-result-head strong { color:#183a58; font-size:16px; font-weight:800; }
+.course-result-head em { font-style:normal; color:#0756a6; }
+.course-result-head span { font-size:12px; color:#8194a5; }
+.course-table-scroll { width:100%; max-height:500px; overflow:auto; border:1px solid #d8e4ef; border-radius:4px; background:white !important; scrollbar-width:thin; scrollbar-color:#aec1d1 #f6f9fd; }
+.course-result-table { width:max-content; min-width:100%; table-layout:fixed; border-spacing:0; border-collapse:separate; font-size:14px !important; color:#25425e !important; }
+.course-result-table th { position:sticky; top:0; z-index:2; text-align:left; background:#eaf2f9 !important; color:#174975 !important; border-right:1px solid #d5e2ed; border-bottom:1px solid #cadce9; padding:13px 15px; font-weight:750; white-space:nowrap; }
+.course-result-table td { color:#264865 !important; background:#fff !important; border-right:1px solid #e0e8f1; border-bottom:1px solid #e6edf3; padding:12px 15px; line-height:1.6; white-space:normal; word-break:keep-all; overflow-wrap:anywhere; vertical-align:middle; }
+.course-result-table tbody tr:nth-child(even) td { background:#f7fafd !important; }
+.course-result-table tbody tr:hover td { background:#edf5ff !important; }
+.course-result-table th:last-child, .course-result-table td:last-child { border-right:0; }
+.course-table-empty { border:1px dashed #cbdde9; background:#f9fcff; border-radius:5px; min-height:180px; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; text-align:center; color:#718ba0; padding:26px; }
+.course-table-empty .empty-ico { width:46px; height:46px; display:grid; place-items:center; background:#e9f2fa; border-radius:50%; font-size:27px; color:#4c80b2; }
+.course-table-empty strong { font-size:16px; color:#244d70; }
+.course-table-empty small { font-size:13px; }
+/* SQL inspector: previous v4 look, including one consolidated white modal. */
+.kopo-sql-host { width:100%; }
+.kopo-sql-open { width:100%; display:flex; align-items:center; gap:14px; text-align:left; border:1px solid #d2e2ee !important; border-radius:5px; padding:14px 17px; color:#13558c !important; background:#fff !important; cursor:pointer; min-height:66px; }
+.kopo-sql-open:hover { background:#f5faff !important; }
+.kopo-sql-link-icon { flex:0 0 35px; width:35px; height:35px; display:grid; place-items:center; background:#0756a6; color:#fff; font-weight:750; font-size:12px; border-radius:3px; }
+.kopo-sql-open strong { display:block; font-size:14px; font-weight:800; color:#163d61; }
+.kopo-sql-open small { display:block; margin-top:3px; color:#8198ab; font-size:12px; }
+.kopo-open-arrow { margin-left:auto; white-space:nowrap; font-size:13px; font-weight:700; }
+.kopo-sql-overlay { display:none; position:fixed; inset:0; z-index:2147483000; background:rgba(22,42,62,.64); padding:22px; align-items:center; justify-content:center; }
+.kopo-sql-overlay.open { display:flex; }
+body.kopo-modal-open { overflow:hidden !important; }
+.kopo-sql-dialog { width:min(860px,100%); max-height:calc(100vh - 44px); overflow:auto; background:#fff !important; border-top:4px solid #0756a6; border-radius:6px; box-shadow:0 25px 80px #11233750; scrollbar-width:thin; scrollbar-color:#aebfce white; }
+.kopo-sql-dialog-head { display:flex; align-items:center; justify-content:space-between; padding:27px 30px 19px; border-bottom:1px solid #e0e9f1; }
+.kopo-sql-dialog-head span { font-size:11px; color:#0756a6; font-weight:850; letter-spacing:.16em; }
+.kopo-sql-dialog-head h2 { font-size:25px; font-weight:800; margin:9px 0 0; color:#192d41; }
+.kopo-sql-close { background:transparent !important; border:0 !important; color:#7c94a9 !important; font-size:31px !important; line-height:1; padding:5px !important; cursor:pointer; }
+.kopo-sql-note { display:flex; align-items:center; gap:15px; background:#edf5fc; border-left:3px solid #0756a6; margin:23px 30px 20px; padding:16px 18px; }
+.kopo-note-check { flex:0 0 28px; width:28px; height:28px; display:grid; place-items:center; border-radius:50%; color:#fff; background:#0756a6; font-weight:800; }
+.kopo-sql-note strong { display:block; font-size:14px; color:#124c80; font-weight:750; }
+.kopo-sql-note p { font-size:12px; margin:3px 0 0; color:#7393ac; }
+.kopo-sql-editor { background:#102a3f; border-radius:4px; overflow:hidden; margin:0 30px 20px; }
+.kopo-sql-editor-head { background:#183a52; border-bottom:1px solid #35536a; color:#88b7da; padding:12px 17px; display:flex; align-items:center; justify-content:space-between; gap:9px; font-size:11px; font-weight:750; }
+.kopo-sql-editor-head small { font-size:11px; color:#91afc5; font-weight:500; }
+.kopo-sql-scroll { padding:22px 21px; max-height:min(430px,48vh); min-height:145px; overflow:auto; scrollbar-width:thin; scrollbar-color:#64859e #102a3f; }
+.kopo-sql-scroll::-webkit-scrollbar { width:7px; height:7px; }
+.kopo-sql-scroll::-webkit-scrollbar-track { background:#102a3f; }
+.kopo-sql-scroll::-webkit-scrollbar-thumb { background:#5b819e; border-radius:9px; }
+.kopo-sql-scroll pre { display:block !important; width:max-content !important; min-width:100% !important; margin:0 !important; font: 14px/1.85 'Cascadia Code','Consolas','D2Coding',monospace !important; white-space:pre !important; overflow-wrap:normal !important; word-break:normal !important; color:#dcebf7 !important; background:transparent !important; }
+.kopo-sql-scroll code { font:inherit !important; white-space:inherit !important; background:transparent !important; color:inherit !important; }
+.sql-kw { color:#80c1ff !important; font-weight:750; } .sql-fn { color:#ffd089 !important; } .sql-str { color:#b0e9bf !important; } .sql-number { color:#eec39b !important; } .sql-comment { color:#89a8bd !important; }
+.sql-placeholder { color:#9cbed3; font-family:'Pretendard','Malgun Gothic',sans-serif; }
+.kopo-sql-dialog-foot { display:flex; justify-content:flex-end; align-items:center; gap:12px; padding:0 30px 25px; }
+.kopo-copy-status { margin-right:auto; font-size:12px; color:#0756a6; }
+.kopo-sql-dismiss, .kopo-sql-copy { min-width:130px; min-height:44px; padding:11px 17px; border-radius:4px; font-size:14px; font-weight:750; cursor:pointer; }
+.kopo-sql-dismiss { background:#fff !important; color:#326288 !important; border:1px solid #d4e1ee !important; }
+.kopo-sql-copy { color:#fff !important; background:#e9003c !important; border:1px solid #e9003c !important; }
+.kopo-sql-copy:disabled { background:#c7d0d9 !important; border-color:#c7d0d9 !important; cursor:not-allowed; }
+/* Search history: explicit white/light HTML, proper bottom-pointing messenger tails */
+.kopo-chat-window { background:#f4f8fc !important; border:1px solid #d8e5f0; border-radius:5px; height:340px; overflow-y:auto; padding:26px 23px; display:flex; flex-direction:column; gap:24px; scrollbar-color:#b4c7d7 #f4f8fc; scrollbar-width:thin; }
+.kopo-chat-row { width:100%; display:flex; }
+.kopo-chat-row.user { justify-content:flex-end; }
+.kopo-chat-row.assistant { justify-content:flex-start; }
+.kopo-chat-message-wrap { display:flex; flex-direction:column; align-items:flex-start; max-width:min(82%,700px); min-width:0; }
+.kopo-chat-row.user .kopo-chat-message-wrap { align-items:flex-end; }
+.kopo-chat-speaker { font-size:11px; color:#66839b; font-weight:750; margin-bottom:7px; }
+.kopo-chat-bubble { position:relative; display:block; padding:14px 18px; border-radius:18px; font-size:14px; line-height:1.7; white-space:normal; overflow-wrap:anywhere; box-shadow:0 2px 6px #123d5c10; }
+.kopo-chat-row.user .kopo-chat-bubble { background:#ddecff !important; border:1px solid #bfd9f3; color:#173e62 !important; border-bottom-right-radius:5px; }
+.kopo-chat-row.assistant .kopo-chat-bubble { background:#fff !important; border:1px solid #d8e6ef; color:#29465d !important; border-bottom-left-radius:5px; }
+.kopo-chat-bubble::after { content:''; position:absolute; bottom:-10px; width:15px; height:14px; }
+.kopo-chat-row.user .kopo-chat-bubble::after { right:-1px; background:#ddecff; clip-path:polygon(0 0,100% 0,100% 100%); }
+.kopo-chat-row.assistant .kopo-chat-bubble::after { left:-1px; background:#fff; clip-path:polygon(0 0,100% 0,0 100%); }
+.kopo-chat-copy { margin-top:11px; padding:2px 7px; border:1px solid #dbe6ef !important; border-radius:3px; color:#66819a !important; background:#fff !important; font-size:11px !important; cursor:pointer; }
+.kopo-chat-empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; }
+.kopo-chat-empty > span { border-radius:50%; width:50px; height:50px; display:grid; place-items:center; background:#e9f2fb; color:#286da6; font-size:24px; }
+.kopo-chat-empty strong { font-size:16px; color:#37678c; }
+.kopo-chat-empty small { color:#869caf; font-size:13px; }
+/* Footer and responsive layout */
+.site-footer { display:flex; justify-content:space-between; gap:16px; padding:20px 0; border-top:1px solid #dbe6ee; font-size:12px; color:#768fa4; }
+.site-footer strong { color:#0756a6; }
+@media(max-width:800px) {
+  #course-content { width:calc(100% - 28px); margin:18px auto 35px; }
+  .site-brand { padding:15px 18px; }
+  .hero-banner { min-height:205px; padding:27px 24px; }
+  .hero-scope { display:none; }
+  .course-card { padding:22px 20px !important; }
+  .section-head h2, .section-head > span { font-size:20px !important; }
+  .site-footer { flex-direction:column; }
+}
+@media(max-width:550px) {
+  .brand-tag { display:none; }
+  .brand-lockup strong { font-size:13px; }
+  .brand-lockup small { font-size:10px; }
+  .hero-copy h1 { font-size:34px; }
+  #query-actions { flex-wrap:wrap; }
+  #lookup-button, #reset-button { min-width:100%; }
+  .course-card { padding:18px 15px !important; }
+  .kopo-sql-overlay { padding:12px; }
+  .kopo-sql-dialog { max-height:calc(100vh - 24px); }
+  .kopo-sql-dialog-head { padding:20px 18px 15px; }
+  .kopo-sql-note { margin:16px 18px; }
+  .kopo-sql-editor { margin:0 18px 16px; }
+  .kopo-sql-dialog-foot { padding:0 18px 18px; flex-wrap:wrap; }
+  .kopo-sql-dismiss,.kopo-sql-copy { min-width:105px; }
+  .kopo-chat-window { padding:18px 12px; }
+  .kopo-chat-message-wrap { max-width:90%; }
+}
+
+/* ===========================================================================
+   KOPO v3 — label readability only (2026-11-22)
+   Match the existing section-description grey (#70889e).
+   Scope changes to Gradio field captions; keep actual values, result table,
+   SQL modal, message bubbles, and primary buttons unchanged.
+   =========================================================================== */
+#course-content {
+  --kopo-caption-grey: #70889e;
+  --block-label-text-color: #70889e;
+  --block-label-text-color-dark: #70889e;
+  --body-text-color-subdued: #70889e;
+  --body-text-color-subdued-dark: #70889e;
+}
+/* Gradio 5 renders captions as .block-label, label, or nested .label-wrap
+   depending on the component type and the show_label configuration. */
+.gradio-container #course-content .course-field label,
+.gradio-container #course-content .course-field .block-label,
+.gradio-container #course-content .course-field [data-testid="block-label"],
+.gradio-container #course-content .course-field .label-wrap,
+.gradio-container #course-content .course-field .label-wrap span,
+.gradio-container #course-content .course-field .label-wrap label,
+.gradio-container #course-content .course-field .label-wrap [class*="label"],
+.gradio-container #course-content .course-field .label,
+.gradio-container #course-content #examples .label-wrap,
+.gradio-container #course-content #examples .block-label {
+  color: #70889e !important;
+  -webkit-text-fill-color: #70889e !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+}
+/* Explicit fallback for the named fields shown in the user's screenshots. */
+#year-filter .label-wrap,
+#year-filter .block-label,
+#department-filter .label-wrap,
+#department-filter .block-label,
+#question-input .label-wrap,
+#question-input .block-label,
+#runtime-status .label-wrap,
+#runtime-status .block-label,
+#result-summary .label-wrap,
+#result-summary .block-label,
+#question-details .label-wrap,
+#question-details .block-label {
+  color: #70889e !important;
+  -webkit-text-fill-color: #70889e !important;
+  opacity: 1 !important;
+}
+/* Keep hints legible; these rules do not recolor entered values. */
+.gradio-container #course-content .course-field input::placeholder,
+.gradio-container #course-content .course-field textarea::placeholder {
+  color: #7a90a5 !important;
+  -webkit-text-fill-color: #7a90a5 !important;
+  opacity: 1 !important;
+}
+
+/* =======================================================================
+   KOPO v4 — two side-by-side help/settings cards and matching modal dialogs
+   Builds on v3; old SQL inspector, table, search history remain unchanged.
+   ======================================================================= */
+#settings-cards, #settings-cards .html-container {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+.kopo-settings-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 7px;
+  width: 100%;
+}
+.kopo-setting-card {
+  display: flex !important;
+  align-items: center !important;
+  gap: 15px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 91px !important;
+  margin: 0 !important;
+  padding: 17px 20px !important;
+  border: 1px solid #d6e3ef !important;
+  border-radius: 5px !important;
+  background: #fff !important;
+  color: #1b4567 !important;
+  text-align: left !important;
+  box-shadow: 0 2px 5px rgba(30,74,113,.025) !important;
+  cursor: pointer !important;
+  transition: border-color .18s, background .18s, transform .18s !important;
+  font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif !important;
+}
+.kopo-setting-card:hover, .kopo-setting-card:focus-visible {
+  border-color: #83b2da !important;
+  background: #f7fbff !important;
+}
+.kopo-setting-card:focus-visible { outline: 3px solid #b9dbf7 !important; outline-offset: 2px; }
+.kopo-setting-icon {
+  flex: 0 0 37px;
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #eaf4ff;
+  color: #0756a6;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+}
+.kopo-setting-copy { display:block; min-width:0; flex:1 1 auto; }
+.kopo-setting-copy strong {
+  display:block; color:#183f60; font-size:16px; line-height:1.5; font-weight:800;
+}
+.kopo-setting-copy small {
+  display:block; color:#70889e; font-size:13px; line-height:1.5; margin-top:3px;
+}
+.kopo-setting-arrow { flex:0 0 auto; color:#427fab; font-size:22px; line-height:1; }
+/* A fixed modal may contain native Gradio components (Gemini input/actions). */
+.kopo-settings-overlay,
+#kopo-gemini-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483001 !important;
+  display: none !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 24px !important;
+  margin: 0 !important;
+  overflow: auto !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100vh !important;
+  max-height: 100vh !important;
+  background: rgba(22,42,62,.64) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.kopo-settings-overlay.open,
+#kopo-gemini-overlay.open { display: flex !important; }
+.kopo-settings-dialog,
+#kopo-gemini-dialog {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 1 auto !important;
+  width: min(820px, 100%) !important;
+  max-width: 820px !important;
+  min-width: 0 !important;
+  max-height: calc(100vh - 48px) !important;
+  margin: auto !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-top: 4px solid #0756a6 !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  box-shadow: 0 25px 80px rgba(17,35,55,.32) !important;
+  overflow: auto !important;
+  color: #1a344d !important;
+  scrollbar-width: thin;
+  scrollbar-color: #aec0d0 #fff;
+}
+#kopo-gemini-dialog { max-width: 720px !important; padding-bottom: 20px !important; }
+.kopo-settings-dialog-head {
+  padding: 26px 30px 21px;
+  display:flex; align-items:center; justify-content:space-between;
+  gap: 16px; border-bottom:1px solid #e0e9f1;
+  background:#fff;
+}
+.kopo-settings-dialog-head span { color:#0756a6; font-size:11px; font-weight:850; letter-spacing:.16em; }
+.kopo-settings-dialog-head h2 { margin:8px 0 0; color:#192d41; font-size:25px; font-weight:800; line-height:1.3; }
+.kopo-settings-dialog-head .kopo-settings-close { border:0 !important; background:transparent !important; color:#7c94a9 !important; font-size:32px !important; line-height:1 !important; padding:5px !important; flex:0 0 auto; cursor:pointer; }
+.kopo-settings-dialog-head .kopo-settings-close:hover { color:#0b568c !important; }
+.kopo-guide-body { overflow-y:auto; padding:24px 30px 8px; background:#fff; scrollbar-width:thin; scrollbar-color:#afc3d5 #fff; }
+.kopo-guide-summary, .kopo-settings-note {
+  display:flex; gap:15px; align-items:flex-start;
+  background:#edf5fc !important; border-left:3px solid #0756a6;
+  padding:17px 18px; margin:0 0 22px;
+}
+.kopo-guide-summary-icon, .kopo-settings-note-icon {
+  flex:0 0 28px; display:grid; place-items:center; width:28px; height:28px;
+  background:#0756a6; color:white !important; font-size:14px; font-weight:800; border-radius:50%;
+}
+.kopo-guide-summary strong, .kopo-settings-note strong { color:#164b7a !important; font-size:15px; font-weight:800; }
+.kopo-guide-summary p, .kopo-settings-note p { color:#547a99 !important; font-size:13px; line-height:1.65; margin:5px 0 0; }
+.kopo-guide-section { padding: 8px 0 22px; }
+.kopo-guide-section + .kopo-guide-section { border-top:1px solid #e2ebf2; padding-top:22px; }
+.kopo-guide-section h3 { display:flex; align-items:center; gap:10px; font-size:18px; font-weight:800; color:#192d41; margin:0 0 15px; }
+.kopo-guide-section h3 span { color:#e9003c; font-size:18px; font-weight:850; }
+.kopo-guide-steps { margin:0; padding-left:26px; display:grid; gap:12px; }
+.kopo-guide-steps li { padding-left:3px; color:#0756a6; }
+.kopo-guide-steps li strong { color:#214a6c; font-size:14px; }
+.kopo-guide-steps li p { margin:3px 0 0; color:#546d82; font-size:13px; line-height:1.75; }
+.kopo-guide-description { color:#70889e; font-size:13px; margin:0 0 12px; }
+.kopo-guide-depts { list-style:none; margin:0; padding:0; display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:9px 14px; }
+.kopo-guide-depts li { min-width:0; border:1px solid #dce8f2; background:#f9fcff; padding:8px 12px; color:#2f5979; font-size:13px; line-height:1.5; border-radius:3px; word-break:keep-all; }
+.kopo-guide-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.kopo-guide-facts > div { display:grid; gap:5px; padding:13px; border:1px solid #dce7f1; background:#f9fcff; border-radius:4px; }
+.kopo-guide-facts span { color:#7892a7; font-size:12px; }
+.kopo-guide-facts strong { color:#1e547f; font-size:15px; }
+.kopo-guide-notes { padding-left:20px; color:#627d92; font-size:13px; line-height:1.85; margin:15px 0 0; }
+.kopo-settings-dialog-foot { display:flex; justify-content:flex-end; gap:12px; padding:16px 30px 24px; margin:0; background:white; border-top:1px solid #e0e9f1; }
+.kopo-settings-dialog-foot .kopo-settings-close { min-width:130px; padding:11px 18px; min-height:44px; background:white !important; border:1px solid #d4e1ee !important; color:#326288 !important; border-radius:4px !important; font-weight:750; font-size:14px; cursor:pointer; }
+.kopo-settings-dialog-foot .kopo-settings-close:hover { background:#f2f8fd !important; }
+/* Gemini dialog: ordinary Gradio components are rendered inside the popup. */
+#kopo-gemini-overlay .html-container { margin:0 !important; padding:0 !important; background:transparent !important; border:0 !important; }
+#kopo-gemini-dialog > .gradio-html { margin:0 !important; padding:0 !important; }
+#kopo-gemini-dialog .kopo-settings-note { margin:24px 30px 12px; }
+.kopo-settings-privacy { margin:0 30px 16px; color:#6d869c !important; font-size:13px; line-height:1.75; }
+#kopo-gemini-key, #kopo-gemini-key-status { margin:0 30px 15px !important; width:calc(100% - 60px) !important; flex:0 0 auto !important; min-width:0 !important; }
+#kopo-gemini-key label, #kopo-gemini-key-status label,
+#kopo-gemini-key .label-wrap, #kopo-gemini-key-status .label-wrap { color:#70889e !important; font-size:14px !important; opacity:1 !important; }
+#kopo-gemini-key input { color:#1b415f !important; font-size:15px !important; }
+#kopo-gemini-key-status input, #kopo-gemini-key-status textarea { color:#265777 !important; font-size:14px !important; background:#f6fafe !important; }
+#kopo-gemini-actions { margin:0 30px 8px !important; width:calc(100% - 60px) !important; gap:12px !important; }
+#kopo-gemini-remove, #kopo-gemini-apply { min-height:47px !important; font-size:14px !important; border-radius:4px !important; flex:1 1 0 !important; }
+#kopo-gemini-apply { color:#fff !important; background:#e9003c !important; border:1px solid #e9003c !important; }
+#kopo-gemini-apply:hover { background:#c90035 !important; }
+#kopo-gemini-overlay .kopo-settings-dialog-foot { padding-bottom:0; border:0; }
+@media(max-width:700px){
+  .kopo-settings-cards { grid-template-columns:1fr; }
+  .kopo-setting-card { min-height:76px !important; padding:13px 15px !important; }
+  .kopo-settings-overlay, #kopo-gemini-overlay { padding:12px !important; }
+  .kopo-settings-dialog, #kopo-gemini-dialog { max-height:calc(100vh - 24px) !important; }
+  .kopo-settings-dialog-head { padding:20px 18px 15px; }
+  .kopo-settings-dialog-head h2 { font-size:21px; }
+  .kopo-guide-body { padding:18px 18px 5px; }
+  .kopo-guide-depts { grid-template-columns:1fr; }
+  .kopo-guide-facts { grid-template-columns:1fr; }
+  .kopo-settings-dialog-foot { padding:14px 18px 18px; }
+  #kopo-gemini-dialog .kopo-settings-note { margin:18px 18px 12px; }
+  .kopo-settings-privacy { margin:0 18px 14px; }
+  #kopo-gemini-key, #kopo-gemini-key-status { margin:0 18px 12px !important; width:calc(100% - 36px) !important; }
+  #kopo-gemini-actions { margin:0 18px 7px !important; width:calc(100% - 36px) !important; }
+}
+
+/* ============================================================================
+   KOPO UI/UX v5 — 2026-11-22
+   Targeted fixes for light Gemini modal, readable course dropdowns, clean
+   checkbox, bubble history, wider header separation, and circular loader.
+   No changes to search / DB / Gemini session logic.
+   ============================================================================ */
+
+/* 1) Gemini modal: remove dark Gradio field surfaces, keep editable controls. */
+#kopo-gemini-overlay,
+#kopo-gemini-dialog,
+#kopo-gemini-dialog > div,
+#kopo-gemini-dialog .gradio-column,
+#kopo-gemini-dialog .gradio-row,
+#kopo-gemini-dialog .form,
+#kopo-gemini-dialog .wrap,
+#kopo-gemini-dialog .block,
+#kopo-gemini-dialog .container,
+#kopo-gemini-dialog .gradio-textbox,
+#kopo-gemini-dialog [data-testid="textbox"],
+#kopo-gemini-dialog #kopo-gemini-key,
+#kopo-gemini-dialog #kopo-gemini-key-status {
+  --block-background-fill: #ffffff;
+  --block-background-fill-dark: #ffffff;
+  --input-background-fill: #ffffff;
+  --input-background-fill-dark: #ffffff;
+  --body-background-fill: #ffffff;
+  --body-background-fill-dark: #ffffff;
+  background-color: #ffffff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+/* The translucent layer behind the white modal is deliberately retained. */
+#kopo-gemini-overlay { background-color: rgba(22,42,62,.64) !important; }
+#kopo-gemini-dialog .kopo-settings-note { background-color:#edf5fc !important; }
+#kopo-gemini-key,
+#kopo-gemini-key-status {
+  border: 1px solid #d2e1ee !important;
+  border-radius: 5px !important;
+  padding: 9px 12px !important;
+}
+#kopo-gemini-key input,
+#kopo-gemini-key-status textarea,
+#kopo-gemini-key-status input {
+  display:block !important;
+  width:100% !important;
+  min-height: 42px !important;
+  border:0 !important;
+  border-radius:4px !important;
+  background:#ffffff !important;
+  color:#173852 !important;
+  -webkit-text-fill-color:#173852 !important;
+  opacity:1 !important;
+  font-size:15px !important;
+}
+#kopo-gemini-key input::placeholder {
+  color:#8196a8 !important;
+  -webkit-text-fill-color:#8196a8 !important;
+  opacity:1 !important;
+}
+#kopo-gemini-key-status input,
+#kopo-gemini-key-status textarea { background:#f5f9fd !important; }
+#kopo-gemini-dialog #kopo-gemini-key .label-wrap,
+#kopo-gemini-dialog #kopo-gemini-key-status .label-wrap,
+#kopo-gemini-dialog #kopo-gemini-key label,
+#kopo-gemini-dialog #kopo-gemini-key-status label {
+  color:#70889e !important;
+  -webkit-text-fill-color:#70889e !important;
+  opacity:1 !important;
+}
+
+/* Dropdown presentation is fully managed by the final scoped rules below.
+   Removed legacy v5 selectors that targeted every [role=listbox] globally. */
+
+/* 4) '새 조회': only the checkbox and its text, no dark full-width strip. */
+#new-query-line,
+#new-query-line > div,
+#new-query-line .form,
+#new-query-line .wrap,
+#new-query-line .container,
+#new-query-line .block,
+#new-query-line .gradio-checkbox,
+#new-query-line label,
+#new-query-line label > div,
+#new-query-line label > span {
+  background-color:transparent !important;
+  background-image:none !important;
+  border-color:transparent !important;
+  box-shadow:none !important;
+}
+#new-query-line { width:100% !important; min-height:34px !important; display:flex !important; justify-content:flex-start !important; align-items:center !important; }
+#new-query { display:inline-flex !important; align-items:center !important; width:auto !important; max-width:100% !important; flex:0 0 auto !important; color:#3d6281 !important; }
+#new-query label { width:auto !important; display:inline-flex !important; align-items:center !important; gap:9px !important; color:#3d6281 !important; font-size:14px !important; opacity:1 !important; }
+#new-query input[type="checkbox"] { background-color:#ffffff !important; border:1px solid #92adc3 !important; accent-color:#0756a6 !important; }
+#new-query input[type="checkbox"]:checked { background-color:#0756a6 !important; }
+
+/* 5) Messenger: remove tails and the copy controls completely. */
+.kopo-chat-bubble::before,
+.kopo-chat-bubble::after,
+.kopo-chat-row.user .kopo-chat-bubble::after,
+.kopo-chat-row.assistant .kopo-chat-bubble::after { display:none !important; content:none !important; }
+.kopo-chat-row.user .kopo-chat-bubble { border-radius:17px !important; }
+.kopo-chat-row.assistant .kopo-chat-bubble { border-radius:17px !important; }
+.kopo-chat-copy { display:none !important; }
+.kopo-chat-window { gap:18px !important; }
+
+/* 6) Header branding: the two groups go to opposite sides of a full-width bar. */
+#brand-header { width:100% !important; max-width:none !important; overflow:visible !important; }
+#brand-header .html-container { width:100% !important; max-width:none !important; overflow:visible !important; }
+.site-brand {
+  width:100vw !important;
+  max-width:none !important;
+  margin-left:calc(50% - 50vw) !important;
+  display:flex !important;
+  justify-content:space-between !important;
+  align-items:center !important;
+  padding-left:max(24px, calc((100vw - 1140px)/2)) !important;
+  padding-right:max(24px, calc((100vw - 1140px)/2)) !important;
+}
+.site-brand .brand-lockup { flex:0 1 auto !important; }
+.site-brand .brand-tag { flex:0 0 auto !important; margin-left:auto !important; }
+
+/* 7) Replace multiple full-width Gradio progress bars with one small spinner. */
+#runtime-status {
+  background:#f5f9fd !important;
+  border:1px solid #e0eaf3 !important;
+  border-radius:5px !important;
+  padding:0 !important;
+  box-shadow:none !important;
+}
+#runtime-status .html-container { margin:0 !important; padding:0 !important; }
+.kopo-query-status { display:flex; align-items:center; gap:12px; min-height:52px; padding:12px 16px; color:#315b7c; font-size:14px; font-weight:600; }
+.kopo-status-dot { width:8px; height:8px; flex:0 0 8px; border-radius:50%; background:#2f9c75; }
+.kopo-circle-spinner { width:23px; height:23px; border:3px solid #d2e4f4; border-top-color:#0756a6; border-radius:50%; display:inline-block; flex:0 0 23px; animation:kopo-rotate .8s linear infinite; }
+@keyframes kopo-rotate { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .kopo-circle-spinner { animation-duration:2.5s; } }
+@media(max-width:700px) {
+  .site-brand { padding-left:18px !important; padding-right:18px !important; }
+  .site-brand .brand-tag { font-size:9px; letter-spacing:.07em; padding:8px; }
+}
+
+/* Preserve v8 Gemini cleanup after replacing the conflicting dropdown CSS. */
+#kopo-gemini-dialog .form,
+#kopo-gemini-dialog .gradio-group,
+#kopo-gemini-dialog [data-testid="form"] {
+  border:0 !important; box-shadow:none !important; outline:0 !important;
+  background:transparent !important;
+}
+#kopo-gemini-dialog #kopo-gemini-key,
+#kopo-gemini-dialog #kopo-gemini-key-status,
+#kopo-gemini-dialog #kopo-gemini-key > div,
+#kopo-gemini-dialog #kopo-gemini-key-status > div {
+  border:0 !important; outline:0 !important; box-shadow:none !important;
+  background:transparent !important;
+}
+#kopo-gemini-dialog #kopo-gemini-key :is(input,textarea),
+#kopo-gemini-dialog #kopo-gemini-key-status :is(input,textarea) {
+  border:1px solid #d4e1ed !important;
+  border-radius:4px !important;
+  background:#ffffff !important;
+  color:#173852 !important;
+  padding:10px 12px !important;
+}
+#kopo-gemini-dialog #kopo-gemini-key-status :is(input,textarea) {
+  background:#f6fafe !important;
+}
+
+/* ============================================================================
+   KOPO UI/UX v11 — 학년도·학과 통합 필터 스타일
+   대상: v10 ui.py 의 #kopo-filters-row, .kopo-filter-card 와 원본 Gradio Dropdown.
+   목록/선택값은 기존 Gradio가 관리. 임시 HTML이나 이벤트 수정 없음.
+   선택창과 펼친 목록의 배경, 글꼴, 테두리, 강조색을 같은 토큰으로 통일.
+   ============================================================================ */
+.gradio-container #kopo-filters-row {
+  --kopo-filter-border: #cbdceb;
+  --kopo-filter-ink: #173852;
+  --kopo-filter-accent: #0756a6;
+  --kopo-filter-caption-color: #70889e;
+  --kopo-filter-hover: #f1f7fd;
+  --kopo-filter-selected: #eaf3fb;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+  overflow: visible !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
+
+/* 레이블과 선택값이 한 카드 안에 있는 형태. 카드 사이 16px. */
+.gradio-container #kopo-filters-row > .kopo-filter-card {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 92px !important;
+  padding: 12px 16px !important;
+  background: #fff !important;
+  border: 1px solid var(--kopo-filter-border) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(25, 66, 99, .025) !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+.gradio-container #kopo-filters-row > .kopo-filter-card:hover {
+  border-color: #b5cde2 !important;
+}
+.gradio-container #kopo-filters-row > .kopo-filter-card:focus-within {
+  border-color: #8bb6da !important;
+  box-shadow: 0 0 0 2px rgba(7, 86, 166, .09) !important;
+}
+.gradio-container #kopo-filters-row .kopo-filter-caption,
+.gradio-container #kopo-filters-row .kopo-filter-caption * {
+  color: var(--kopo-filter-caption-color) !important;
+  -webkit-text-fill-color: var(--kopo-filter-caption-color) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+  opacity: 1 !important;
+}
+.gradio-container #kopo-filters-row .html-container,
+.gradio-container #kopo-filters-row .kopo-filter-card > .html-container {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Gradio 선택값: 얇은 이중 테두리 없이 카드 자체가 입력창이 됨. */
+.gradio-container #kopo-filters-row :is(#year-filter, #department-filter) {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color-scheme: light !important;
+  --input-background-fill: #fff;
+  --input-background-fill-dark: #fff;
+  --input-text-color: #173852;
+  --input-text-color-dark: #173852;
+  --input-border-color: transparent;
+  --input-border-color-dark: transparent;
+  --block-background-fill: #fff;
+  --block-background-fill-dark: #fff;
+}
+.gradio-container #kopo-filters-row :is(#year-filter, #department-filter)
+  :is(.wrap, .secondary-wrap, .input-container, .dropdown, [role="combobox"]) {
+  display: flex;
+  align-items: center;
+  min-width: 0 !important;
+  min-height: 38px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  color: var(--kopo-filter-ink) !important;
+}
+.gradio-container #kopo-filters-row :is(#year-filter, #department-filter)
+  :is(input, select, button, [role="combobox"]) {
+  min-width: 0 !important;
+  min-height: 36px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--kopo-filter-ink) !important;
+  -webkit-text-fill-color: var(--kopo-filter-ink) !important;
+  opacity: 1 !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+.gradio-container #kopo-filters-row :is(#year-filter, #department-filter)
+  :is(input, select, button, [role="combobox"]):focus-visible {
+  outline: 0 !important; /* 전체 카드에 포커스 링이 표시됨 */
+  box-shadow: none !important;
+}
+.gradio-container #kopo-filters-row :is(#year-filter, #department-filter)
+  :is(input, select, button)::placeholder {
+  color: #829bb0 !important;
+  -webkit-text-fill-color: #829bb0 !important;
+  opacity: 1 !important;
+}
+.gradio-container #kopo-filters-row :is(#year-filter, #department-filter) svg {
+  color: var(--kopo-filter-ink) !important;
+  stroke: currentColor !important;
+  opacity: 1 !important;
+}
+
+/* 펼쳐진 메뉴: 선택 카드와 같은 흰색/남색/연한 파랑, 얇은 테두리. */
+.gradio-container :is(#year-filter, #department-filter)
+  :is(.options, .dropdown-menu, [role="listbox"]),
+.gradio-container #course-content :is(.options, [role="listbox"]) {
+  background: #fff !important;
+  background-image: none !important;
+  border: 1px solid #cbdceb !important;
+  border-radius: 8px !important;
+  box-shadow: 0 8px 20px rgba(25, 66, 99, .085) !important;
+  color: #173852 !important;
+  color-scheme: light !important;
+  overflow-x: hidden !important;
+  scrollbar-color: #b8ccdc #f7fafc;
+  scrollbar-width: thin;
+}
+.gradio-container :is(#year-filter, #department-filter)
+  :is(.options, .dropdown-menu, [role="listbox"]) :is(li, [role="option"]),
+.gradio-container #course-content :is(.options, [role="listbox"]) :is(li, [role="option"]) {
+  min-height: 38px !important;
+  padding: 9px 13px !important;
+  background: #fff !important;
+  color: #173852 !important;
+  -webkit-text-fill-color: #173852 !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.45 !important;
+  opacity: 1 !important;
+  border-radius: 0 !important;
+}
+.gradio-container :is(#year-filter, #department-filter)
+  :is(.options, .dropdown-menu, [role="listbox"]) :is(li, [role="option"]):hover,
+.gradio-container #course-content :is(.options, [role="listbox"]) :is(li, [role="option"]):hover {
+  background: #f1f7fd !important;
+  color: #0756a6 !important;
+  -webkit-text-fill-color: #0756a6 !important;
+}
+.gradio-container :is(#year-filter, #department-filter)
+  :is(.options, .dropdown-menu, [role="listbox"]) :is(li, [role="option"])[aria-selected="true"],
+.gradio-container #course-content :is(.options, [role="listbox"]) :is(li, [role="option"])[aria-selected="true"] {
+  background: #eaf3fb !important;
+  color: #0756a6 !important;
+  -webkit-text-fill-color: #0756a6 !important;
+  font-weight: 700 !important;
+}
+/* Menu in a Gradio portal may be outside the input element.  Only adjust the
+   menu in the application; avoid broad global * rules that broke v7–v9. */
+.gradio-container [role="listbox"] [role="option"]:focus-visible {
+  outline: 2px solid #95c2e9 !important;
+  outline-offset: -2px !important;
+}
+
+@media (max-width: 680px) {
+  .gradio-container #kopo-filters-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .gradio-container #kopo-filters-row > .kopo-filter-card {
+    min-height: 82px !important;
+  }
+}
+
+/* ======================================================================
+   KOPO UI/UX v13 — 화살표를 필터 카드 오른쪽 끝에 고정
+
+   v12의 justify-content 방식이 Gradio 내부 폭 구조에 막힌 문제 해결.
+   원래 화살표 SVG는 감추고, 각 카드의 가장 오른쪽에 CSS 화살표를 표시.
+   카드·입력값·메뉴·기존 Python 이벤트는 그대로 유지.
+   ====================================================================== */
+
+/* 두 카드가 화살표의 기준 좌표가 되도록 한다. */
+.gradio-container #kopo-filters-row > .kopo-filter-card {
+  position: relative !important;
+}
+
+/* 기본 Dropdown의 클릭 가능한 영역은 카드 너비 전체를 이용한다. */
+.gradio-container #kopo-filters-row .kopo-filter-card :is(#year-filter, #department-filter),
+.gradio-container #kopo-filters-row .kopo-filter-card :is(#year-filter, #department-filter) > div {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  flex: 1 1 auto;
+  box-sizing: border-box !important;
+}
+
+/* Gradio 5의 원래 화살표가 중간에 남지 않도록 가린다.
+   드롭다운에서 펼쳐진 옵션/체크 표시는 그대로 둔다. */
+.gradio-container #kopo-filters-row .kopo-filter-card
+  :is(#year-filter, #department-filter) svg {
+  visibility: hidden !important;
+}
+.gradio-container #kopo-filters-row .kopo-filter-card
+  :is(#year-filter, #department-filter) :is(.options, [role="listbox"]) svg {
+  visibility: visible !important;
+}
+
+/* Gradio의 내부 너비와 무관하게 아이콘은 카드 우측에서 20px 위치. */
+.gradio-container #kopo-filters-row > .kopo-filter-card::after {
+  content: "";
+  position: absolute;
+  right: 20px;
+  top: 62%;
+  transform: translateY(-50%);
+  width: 11px;
+  height: 7px;
+  background: #173852;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 입력 텍스트가 화살표와 겹치지 않도록 오른쪽 공간을 확보한다. */
+.gradio-container #kopo-filters-row .kopo-filter-card
+  :is(#year-filter, #department-filter) :is(input, button, select, [role="combobox"]) {
+  padding-right: 40px !important;
+}
+
+@media (max-width: 680px) {
+  .gradio-container #kopo-filters-row > .kopo-filter-card::after {
+    right: 18px;
+  }
+}
+
+
+/* v14: 이용 안내 1~5번 - 제목은 첫 줄, 설명은 그 아래 줄에 들여쓰기 */
+.kopo-guide-section .kopo-guide-steps {
+  row-gap: 18px !important;
+}
+.kopo-guide-section .kopo-guide-steps > li {
+  display: list-item !important;
+  padding-left: 6px !important;
+}
+.kopo-guide-section .kopo-guide-steps > li > .kopo-guide-step-title {
+  display: block !important;
+  width: 100% !important;
+  color: #214a6c !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  line-height: 1.5 !important;
+}
+.kopo-guide-section .kopo-guide-steps > li > .kopo-guide-step-description {
+  display: block !important;
+  clear: both !important;
+  margin: 7px 0 0 14px !important;
+  padding: 0 !important;
+  color: #546d82 !important;
+  font-size: 13px !important;
+  line-height: 1.75 !important;
+  white-space: normal !important;
+}
+
+/* v15: "1. 조회 범위 선택"을 한 줄로 표시하고, 설명은 그 아래에 배치.
+   v14의 기본 list-item 번호가 별도 줄에 뜨는 현상을 해소한다.
+   안내 팝업의 사용 방법 영역에만 적용된다. */
+.kopo-guide-dialog .kopo-guide-section .kopo-guide-steps {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+  counter-reset: kopo-guide-step !important;
+}
+.kopo-guide-dialog .kopo-guide-section .kopo-guide-steps > li {
+  display: block !important;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  counter-increment: kopo-guide-step !important;
+}
+.kopo-guide-dialog .kopo-guide-section .kopo-guide-steps > li::marker {
+  content: '' !important;
+}
+.kopo-guide-dialog .kopo-guide-section .kopo-guide-steps > li > .kopo-guide-step-title {
+  display: block !important;
+  width: auto !important;
+  margin: 0 !important;
+  color: #214a6c !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+  line-height: 1.55 !important;
+}
+.kopo-guide-dialog .kopo-guide-section .kopo-guide-steps > li > .kopo-guide-step-title::before {
+  content: counter(kopo-guide-step) '.';
+  display: inline !important;
+  color: #0756a6 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  margin-right: 9px !important;
+}
+.kopo-guide-dialog .kopo-guide-section .kopo-guide-steps > li > .kopo-guide-step-description {
+  display: block !important;
+  clear: both !important;
+  margin: 8px 0 0 0 !important;
+  padding: 0 !important;
+  color: #546d82 !important;
+  font-size: 13px !important;
+  line-height: 1.75 !important;
+  white-space: normal !important;
+}
